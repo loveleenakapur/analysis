@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CIHL Financial Dashboard — December 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --ink: #0d1117;
+    --ink-2: #3a3f4a;
+    --ink-3: #6b7280;
+    --ink-4: #9ca3af;
+    --paper: #f8f6f1;
+    --paper-2: #efecea;
+    --paper-3: #e8e4de;
+    --accent: #c84b2f;
+    --accent-2: #e8734a;
+    --accent-light: #fdf0eb;
+    --blue: #1a4f8a;
+    --blue-light: #e8f0f8;
+    --green: #1e6b4a;
+    --green-light: #e8f4ee;
+    --amber: #8a5a1a;
+    --amber-light: #fdf4e7;
+    --rule: rgba(13,17,23,0.12);
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* MASTHEAD */
+  .masthead {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 36px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 1px solid rgba(248,246,241,0.07);
+  }
+  .masthead::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: 80px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 1px solid rgba(248,246,241,0.05);
+  }
+  .masthead-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+  }
+  .company-name {
+    font-family: var(--serif);
+    font-size: 28px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--paper);
+  }
+  .company-name span {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--accent-2);
+  }
+  .report-meta {
+    text-align: right;
+  }
+  .report-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(248,246,241,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .badge-row {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .badge-warn {
+    background: rgba(200,75,47,0.25);
+    color: var(--accent-2);
+    border: 1px solid rgba(200,75,47,0.3);
+  }
+  .badge-ok {
+    background: rgba(30,107,74,0.2);
+    color: #5ecf9a;
+    border: 1px solid rgba(30,107,74,0.3);
+  }
+  .masthead-rule {
+    border: none;
+    border-top: 1px solid rgba(248,246,241,0.12);
+    margin-bottom: 24px;
+  }
+  .headline-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    background: rgba(248,246,241,0.08);
+    border: 1px solid rgba(248,246,241,0.08);
+  }
+  .headline-stat {
+    padding: 16px 20px;
+    background: var(--ink);
+  }
+  .headline-stat:hover { background: rgba(248,246,241,0.03); }
+  .hs-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: rgba(248,246,241,0.4);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .hs-value {
+    font-family: var(--serif);
+    font-size: 22px;
+    line-height: 1;
+    color: var(--paper);
+    margin-bottom: 4px;
+  }
+  .hs-delta {
+    font-family: var(--mono);
+    font-size: 10px;
+  }
+  .hs-delta.neg { color: #f87171; }
+  .hs-delta.pos { color: #5ecf9a; }
+  .hs-delta.neu { color: rgba(248,246,241,0.4); }
+
+  /* BODY */
+  .body { padding: 40px 48px; }
+
+  /* SECTION HEADERS */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 20px;
+    margin-top: 40px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .section-rule {
+    flex: 1;
+    border: none;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* GRID LAYOUTS */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-3-2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border: 1px solid var(--paper-3);
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 16px;
+  }
+  .card-title span {
+    color: var(--ink-4);
+    font-weight: 400;
+    margin-left: 6px;
+  }
+
+  /* METRIC CARDS */
+  .metric-card {
+    background: var(--paper-2);
+    border: 1px solid var(--paper-3);
+    padding: 18px 20px;
+  }
+  .mc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+  }
+  .mc-value {
+    font-family: var(--serif);
+    font-size: 26px;
+    line-height: 1;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .mc-value.red { color: var(--accent); }
+  .mc-value.green { color: var(--green); }
+  .mc-sub {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+  }
+  .mc-sub.neg { color: #c84b2f; }
+  .mc-sub.pos { color: #1e6b4a; }
+
+  /* CHARTS */
+  .chart-wrap { position: relative; }
+
+  /* STAGE BARS */
+  .stage-section { margin-bottom: 16px; }
+  .stage-row { margin-bottom: 10px; }
+  .stage-head {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+    font-size: 11px;
+  }
+  .stage-name { color: var(--ink-2); }
+  .stage-pct { font-family: var(--mono); color: var(--ink-3); }
+  .stage-bar-bg {
+    background: var(--paper-2);
+    height: 6px;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+  .stage-bar-fill { height: 100%; border-radius: 1px; }
+
+  /* DATA TABLE */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    text-align: left;
+    padding: 0 0 10px;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 500;
+  }
+  .data-table td {
+    padding: 9px 0;
+    border-bottom: 1px solid var(--paper-2);
+    font-size: 12px;
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table td.num { font-family: var(--mono); text-align: right; }
+  .data-table td.label { color: var(--ink-2); }
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+  .pill-green { background: var(--green-light); color: var(--green); }
+  .pill-amber { background: var(--amber-light); color: var(--amber); }
+  .pill-red { background: var(--accent-light); color: var(--accent); }
+  .pill-blue { background: var(--blue-light); color: var(--blue); }
+
+  /* KEY FIGURE callout */
+  .callout {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    background: var(--accent-light);
+    margin-top: 12px;
+  }
+  .callout-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .callout-text {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  /* CAR METER */
+  .car-block {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 4px;
+  }
+  .car-ring { position: relative; width: 90px; height: 90px; flex-shrink: 0; }
+  .car-label-inside {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.1;
+  }
+  .car-pct {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--green);
+  }
+  .car-word {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    color: var(--ink-4);
+    text-transform: uppercase;
+  }
+  .car-details { flex: 1; }
+  .car-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--paper-2);
+  }
+  .car-row:last-child { border-bottom: none; }
+  .car-row span:first-child { color: var(--ink-3); }
+  .car-row span:last-child { font-family: var(--mono); color: var(--ink); }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  /* FOOTNOTE */
+  .footnote {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--ink-4);
+    letter-spacing: 0.04em;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; }
+    .masthead { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .metric-card, .card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-top">
+    <div>
+      <div class="company-name">Capital India<br><span>Home Loans</span> Limited</div>
+    </div>
+    <div class="report-meta">
+      <div class="report-date">Financial Dashboard · December 31, 2025</div>
+      <div class="badge-row">
+        <span class="badge badge-warn">Provisional</span>
+        <span class="badge badge-warn">Unaudited</span>
+        <span class="badge badge-ok">Ind AS</span>
+      </div>
+    </div>
+  </div>
+  <hr class="masthead-rule">
+  <div class="headline-row">
+    <div class="headline-stat">
+      <div class="hs-label">Net loan book</div>
+      <div class="hs-value">₹38,364<sup style="font-size:13px;font-family:var(--sans);font-style:normal;">L</sup></div>
+      <div class="hs-delta neg">▼ ₹1,311L vs Mar'25</div>
+    </div>
+    <div class="headline-stat">
+      <div class="hs-label">9-month net loss</div>
+      <div class="hs-value" style="color:#f87171;">₹1,536<sup style="font-size:13px;font-family:var(--sans);font-style:normal;">L</sup></div>
+      <div class="hs-delta neg">vs ₹301L profit FY25</div>
+    </div>
+    <div class="headline-stat">
+      <div class="hs-label">Cash & FD balances</div>
+      <div class="hs-value">₹11,987<sup style="font-size:13px;font-family:var(--sans);font-style:normal;">L</sup></div>
+      <div class="hs-delta neu">₹1,006 cash + ₹10,981 FDs</div>
+    </div>
+    <div class="headline-stat">
+      <div class="hs-label">CRAR</div>
+      <div class="hs-value" style="color:#5ecf9a;">54.6%</div>
+      <div class="hs-delta pos">Regulatory min: 15%</div>
+    </div>
+    <div class="headline-stat">
+      <div class="hs-label">Basic EPS</div>
+      <div class="hs-value" style="color:#f87171;">−₹0.70</div>
+      <div class="hs-delta neg">Year ended Dec'25</div>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+
+  <!-- SECTION 1: KEY METRICS -->
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Balance sheet snapshot</span>
+    <hr class="section-rule">
+    <span style="font-family:var(--mono);font-size:10px;color:var(--ink-4);">All figures ₹ lakhs</span>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:16px;">
+    <div class="metric-card">
+      <div class="mc-label">Gross loans</div>
+      <div class="mc-value">₹39,188</div>
+      <div class="mc-sub neg">▼ from ₹40,603 (Mar'25)</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Net borrowings</div>
+      <div class="mc-value">₹23,695</div>
+      <div class="mc-sub neu">Net of unamortised costs</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Equity share capital</div>
+      <div class="mc-value">₹25,689</div>
+      <div class="mc-sub pos">2,569L shares @ ₹10 FV</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Debt / equity</div>
+      <div class="mc-value">1.86×</div>
+      <div class="mc-sub neu">As at Mar'25</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Investments (liquid MF)</div>
+      <div class="mc-value">₹2,614</div>
+      <div class="mc-sub pos">▲ from ₹0 (Mar'25)</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Trade payables</div>
+      <div class="mc-value">₹204</div>
+      <div class="mc-sub neg">▼ from ₹240 (Mar'24)</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Deferred tax asset</div>
+      <div class="mc-value">₹82</div>
+      <div class="mc-sub neg">▼ from ₹340 (Mar'25)</div>
+    </div>
+    <div class="metric-card">
+      <div class="mc-label">Undrawn sanctions</div>
+      <div class="mc-value">₹1,382</div>
+      <div class="mc-sub neu">Committed to borrowers</div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: P&L -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Profit & loss — quarterly trend</span>
+    <hr class="section-rule">
+  </div>
+
+  <div class="grid-3-2">
+    <div class="card">
+      <div class="card-title">Income vs expenses vs profit/(loss)<span>₹ lakhs · Q1 FY25 → Q3 FY26</span></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1a4f8a;"></span>Total income</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c84b2f;"></span>Total expenses</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1e6b4a;"></span>Net profit/(loss)</div>
+      </div>
+      <div class="chart-wrap" style="height:240px;">
+        <canvas id="plChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Expense breakdown<span>9M Apr–Dec 2025 · ₹6,314L total</span></div>
+      <div class="chart-wrap" style="height:200px;">
+        <canvas id="expDonut"></canvas>
+      </div>
+      <div style="margin-top:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;">
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);padding:3px 0;">
+            <span style="width:8px;height:8px;background:#c84b2f;border-radius:1px;flex-shrink:0;"></span>Employee costs 45%
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);padding:3px 0;">
+            <span style="width:8px;height:8px;background:#1a4f8a;border-radius:1px;flex-shrink:0;"></span>Finance costs 35%
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);padding:3px 0;">
+            <span style="width:8px;height:8px;background:#8a5a1a;border-radius:1px;flex-shrink:0;"></span>Other expenses 15%
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);padding:3px 0;">
+            <span style="width:8px;height:8px;background:#993333;border-radius:1px;flex-shrink:0;"></span>Impairment 4%
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);padding:3px 0;">
+            <span style="width:8px;height:8px;background:#6b7280;border-radius:1px;flex-shrink:0;"></span>Depreciation 1%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 3: REVENUE -->
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">Revenue streams</span>
+    <hr class="section-rule">
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Monthly revenue composition<span>Apr–Dec 2025 · ₹ lakhs</span></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1a4f8a;"></span>Interest income</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1e6b4a;"></span>DA de-recognition gain</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#8a5a1a;"></span>Fees & commission</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#5c4fad;"></span>Fair value gains</div>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="revenueChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Revenue mix — full year ended Mar'25<span>vs Mar'24</span></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th style="text-align:right;">FY25 (₹L)</th>
+            <th style="text-align:right;">FY24 (₹L)</th>
+            <th style="text-align:right;">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label">Interest income</td>
+            <td class="num">5,969</td>
+            <td class="num">5,461</td>
+            <td class="num" style="color:var(--green);">+9.3%</td>
+          </tr>
+          <tr>
+            <td class="label">DA de-recognition gain</td>
+            <td class="num">817</td>
+            <td class="num">797</td>
+            <td class="num" style="color:var(--green);">+2.5%</td>
+          </tr>
+          <tr>
+            <td class="label">Fees & commission</td>
+            <td class="num">508</td>
+            <td class="num">402</td>
+            <td class="num" style="color:var(--green);">+26.4%</td>
+          </tr>
+          <tr>
+            <td class="label">Fair value gains</td>
+            <td class="num">156</td>
+            <td class="num">47</td>
+            <td class="num" style="color:var(--green);">+232%</td>
+          </tr>
+          <tr>
+            <td class="label">Other income</td>
+            <td class="num">6</td>
+            <td class="num">5</td>
+            <td class="num" style="color:var(--green);">+14.7%</td>
+          </tr>
+          <tr style="font-weight:500;background:var(--paper-2);">
+            <td class="label" style="font-weight:500;color:var(--ink);">Total income</td>
+            <td class="num" style="font-family:var(--mono);">7,455</td>
+            <td class="num" style="font-family:var(--mono);">6,712</td>
+            <td class="num" style="color:var(--green);font-family:var(--mono);">+11.1%</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <div class="callout-label">Key concern</div>
+        <div class="callout-text">Despite 11% revenue growth in FY25, total expenses rose 9% driven by employee costs (₹2,336L). The 9M FY26 expense surge to ₹6,314L against ₹4,779L income has wiped out profitability.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: LOAN BOOK & ASSET QUALITY -->
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Loan book & asset quality</span>
+    <hr class="section-rule">
+  </div>
+
+  <div class="grid-3-2">
+    <div class="card">
+      <div class="card-title">Gross loan book trend<span>₹ lakhs · quarterly</span></div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1a4f8a;"></span>Gross loans</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c84b2f;"></span>ECL provision (right axis)</div>
+      </div>
+      <div class="chart-wrap" style="height:220px;">
+        <canvas id="loanChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">ECL staging — Dec 31, 2025</div>
+      <div class="stage-section">
+        <div class="stage-row">
+          <div class="stage-head">
+            <span class="stage-name">Stage 1 · Performing (DPD &lt;30)</span>
+            <span class="stage-pct">93.4% · ₹37,914L</span>
+          </div>
+          <div class="stage-bar-bg">
+            <div class="stage-bar-fill" style="width:93.4%;background:#1a4f8a;"></div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <div class="stage-head">
+            <span class="stage-name">Stage 2 · Under-performing (30–90 DPD)</span>
+            <span class="stage-pct">4.9% · ₹1,973L</span>
+          </div>
+          <div class="stage-bar-bg">
+            <div class="stage-bar-fill" style="width:4.9%;background:#8a5a1a;"></div>
+          </div>
+        </div>
+        <div class="stage-row">
+          <div class="stage-head">
+            <span class="stage-name">Stage 3 · NPA (DPD &gt;90)</span>
+            <span class="stage-pct">1.8% · ₹715L</span>
+          </div>
+          <div class="stage-bar-bg">
+            <div class="stage-bar-fill" style="width:1.8%;background:#c84b2f;"></div>
+          </div>
+        </div>
+      </div>
+      <table class="data-table">
+        <tbody>
+          <tr>
+            <td class="label">Total gross loans</td>
+            <td class="num">₹40,603L</td>
+          </tr>
+          <tr>
+            <td class="label">Total ECL provision</td>
+            <td class="num">₹717.5L</td>
+          </tr>
+          <tr>
+            <td class="label">Stage 1 coverage</td>
+            <td class="num">0.51%</td>
+          </tr>
+          <tr>
+            <td class="label">Stage 2 coverage</td>
+            <td class="num">6.89%</td>
+          </tr>
+          <tr>
+            <td class="label">Stage 3 (NPA) coverage</td>
+            <td class="num" style="color:var(--accent);font-family:var(--mono);">54.2%</td>
+          </tr>
+          <tr>
+            <td class="label">Overall ECL coverage</td>
+            <td class="num">1.77%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 5: BORROWINGS & CAPITAL -->
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">Borrowings & capital adequacy</span>
+    <hr class="section-rule">
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Borrowing structure<span>₹23,890L gross · Dec'25</span></div>
+      <div class="chart-wrap" style="height:180px;">
+        <canvas id="borrowChart"></canvas>
+      </div>
+      <table class="data-table" style="margin-top:12px;">
+        <thead>
+          <tr>
+            <th>Lender type</th>
+            <th style="text-align:right;">Amount (₹L)</th>
+            <th style="text-align:right;">Share</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label">Banks (term loans)</td>
+            <td class="num">10,629</td>
+            <td class="num"><span class="pill pill-blue">44.5%</span></td>
+          </tr>
+          <tr>
+            <td class="label">Other parties (NBFCs)</td>
+            <td class="num">7,857</td>
+            <td class="num"><span class="pill pill-amber">32.9%</span></td>
+          </tr>
+          <tr>
+            <td class="label">National Housing Bank</td>
+            <td class="num">5,404</td>
+            <td class="num"><span class="pill pill-green">22.6%</span></td>
+          </tr>
+          <tr style="background:var(--paper-2);">
+            <td class="label" style="font-weight:500;color:var(--ink);">Gross total</td>
+            <td class="num" style="font-family:var(--mono);">23,890</td>
+            <td class="num"><span class="pill" style="background:var(--paper-3);color:var(--ink-2);">100%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Capital adequacy</div>
+      <div class="car-block">
+        <div class="car-ring">
+          <svg viewBox="0 0 90 90" width="90" height="90">
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#e8e4de" stroke-width="7"/>
+            <circle cx="45" cy="45" r="38" fill="none" stroke="#1e6b4a" stroke-width="7"
+              stroke-dasharray="238.76" stroke-dashoffset="28"
+              stroke-linecap="round" transform="rotate(-90 45 45)"/>
+          </svg>
+          <div class="car-label-inside">
+            <span class="car-pct">54.6%</span>
+            <span class="car-word">CRAR</span>
+          </div>
+        </div>
+        <div class="car-details">
+          <div class="car-row"><span>CRAR (Total)</span><span>54.61%</span></div>
+          <div class="car-row"><span>Tier I capital</span><span>53.79%</span></div>
+          <div class="car-row"><span>Tier II capital</span><span>0.82%</span></div>
+          <div class="car-row"><span>Regulatory minimum</span><span>15.00%</span></div>
+          <div class="car-row"><span>NPA provision</span><span>₹387.5L</span></div>
+        </div>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--rule);margin:16px 0;">
+      <div class="card-title" style="margin-bottom:12px;">Restructured accounts — Mar'25</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Classification</th><th style="text-align:right;">Accounts</th><th style="text-align:right;">Amount (₹L)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="label">Standard</td><td class="num">18</td><td class="num">259.4</td></tr>
+          <tr><td class="label">Sub-standard</td><td class="num">4</td><td class="num">22.2</td></tr>
+          <tr><td class="label">Doubtful</td><td class="num">1</td><td class="num">22.8</td></tr>
+          <tr style="background:var(--paper-2);"><td class="label" style="font-weight:500;color:var(--ink);">Total</td><td class="num" style="font-family:var(--mono);">23</td><td class="num" style="font-family:var(--mono);">304.4</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="pill pill-blue">Acuité A− Rating</span>
+        <span class="pill pill-green">Stable outlook</span>
+        <span class="pill pill-green">No penalties by NHB</span>
+        <span class="pill pill-amber">No SGL/GBL breach</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTNOTE -->
+  <div class="footnote">
+    <span>Capital India Home Loans Limited · Provisional Unaudited Ind AS Financial Statements · December 31, 2025</span>
+    <span>All figures in ₹ lakhs · Source: Financial_Statements_December_2025_v4.xlsx</span>
+  </div>
+
+</div><!-- /body -->
+
+<script>
+const gridC = 'rgba(13,17,23,0.07)';
+const tickC = '#9ca3af';
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: { legend: { display: false } },
+  scales: {
+    x: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" } }, grid: { color: gridC } },
+    y: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" } }, grid: { color: gridC } }
+  }
+};
+
+// P&L Chart
+new Chart(document.getElementById('plChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Q1 FY25','Q2 FY25','Q3 FY25','Q4 FY25','Q1 FY26','Q2 FY26','Q3 FY26'],
+    datasets: [
+      {
+        label: 'Total income', type: 'bar',
+        data: [491, 739, 1939, 4286, 1716, 1459, 1604],
+        backgroundColor: '#1a4f8a', borderRadius: 2, order: 2
+      },
+      {
+        label: 'Total expenses', type: 'bar',
+        data: [503, 1128, 1868, 5654, 1623, 2499, 2192],
+        backgroundColor: '#c84b2f', borderRadius: 2, order: 2
+      },
+      {
+        label: 'Profit/(Loss)', type: 'line',
+        data: [-12, -389, 71, -1368, 93, -1041, -587],
+        borderColor: '#1e6b4a', backgroundColor: 'transparent',
+        pointRadius: 5, pointBackgroundColor: '#1e6b4a',
+        pointBorderColor: 'white', pointBorderWidth: 2,
+        tension: 0.3, order: 1
+      }
+    ]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { ticks: { color: tickC, font: { size: 10 } }, grid: { color: gridC } },
+      y: {
+        ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" }, callback: v => '₹' + v.toLocaleString() },
+        grid: { color: gridC }
+      }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ₹' + ctx.parsed.y.toLocaleString() + 'L' } }
+    }
+  }
+});
+
+// Expense Donut
+new Chart(document.getElementById('expDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Employee costs','Finance costs','Other expenses','Impairment','Depreciation'],
+    datasets: [{
+      data: [2814, 2236, 919, 277, 68],
+      backgroundColor: ['#c84b2f','#1a4f8a','#8a5a1a','#993333','#6b7280'],
+      borderWidth: 2,
+      borderColor: 'white',
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '60%',
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.label + ': ₹' + ctx.parsed.toLocaleString() + 'L (' + Math.round(ctx.parsed/6314*100) + '%)' } }
+    }
+  }
+});
+
+// Revenue stacked bar
+new Chart(document.getElementById('revenueChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+    datasets: [
+      { label: 'Interest income', data: [446, 479, 1383, 445, 466, 1358, 491, 525, 1496], backgroundColor: '#1a4f8a', borderRadius: 2 },
+      { label: 'DA gain', data: [0, 0, 236, 0, 0, 0, 0, 0, 0], backgroundColor: '#1e6b4a', borderRadius: 2 },
+      { label: 'Fees & commission', data: [40, 25, 88, 26, 27, 83, 28, 27, 75], backgroundColor: '#8a5a1a', borderRadius: 2 },
+      { label: 'Fair value', data: [6, 0, 9, 3, 5, 17, 8, 8, 32], backgroundColor: '#5c4fad', borderRadius: 2 }
+    ]
+  },
+  options: {
+    ...baseOpts,
+    scales: {
+      x: { stacked: true, ticks: { color: tickC, font: { size: 10 } }, grid: { color: gridC } },
+      y: { stacked: true, ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" }, callback: v => '₹' + v }, grid: { color: gridC } }
+    },
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ₹' + ctx.parsed.y.toLocaleString() + 'L' } } }
+  }
+});
+
+// Loan book chart
+new Chart(document.getElementById('loanChart'), {
+  data: {
+    labels: ['Mar\'24','Jun\'24','Sep\'24','Dec\'24','Mar\'25','Jun\'25','Sep\'25','Dec\'25'],
+    datasets: [
+      {
+        type: 'bar', label: 'Gross loans',
+        data: [39251, 37681, 38617, 38623, 40603, 37681, 38617, 39188],
+        backgroundColor: '#1a4f8a', borderRadius: 2, yAxisID: 'y'
+      },
+      {
+        type: 'line', label: 'ECL provision',
+        data: [630, 574, 600, 607, 718, 574, 600, 637],
+        borderColor: '#c84b2f', backgroundColor: 'transparent',
+        pointRadius: 4, pointBackgroundColor: '#c84b2f',
+        pointBorderColor: 'white', pointBorderWidth: 2,
+        tension: 0.3, yAxisID: 'y2'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ₹' + ctx.parsed.y.toLocaleString() + 'L' } } },
+    scales: {
+      x: { ticks: { color: tickC, font: { size: 10 } }, grid: { color: gridC } },
+      y: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" }, callback: v => '₹' + (v/1000).toFixed(0) + 'K' }, grid: { color: gridC }, position: 'left' },
+      y2: { position: 'right', ticks: { color: '#c84b2f', font: { size: 10, family: "'DM Mono'" }, callback: v => '₹' + v }, grid: { drawOnChartArea: false } }
+    }
+  }
+});
+
+// Borrowing chart
+new Chart(document.getElementById('borrowChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Banks', 'NBFCs / Others', 'Nat\'l Housing Bank'],
+    datasets: [{
+      data: [10629, 7857, 5404],
+      backgroundColor: ['#1a4f8a', '#5c4fad', '#1e6b4a'],
+      borderRadius: 3,
+      barThickness: 28
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '₹' + ctx.parsed.x.toLocaleString() + 'L' } } },
+    scales: {
+      x: { ticks: { color: tickC, font: { size: 10, family: "'DM Mono'" }, callback: v => '₹' + (v/1000).toFixed(0) + 'K' }, grid: { color: gridC } },
+      y: { ticks: { color: '#3a3f4a', font: { size: 11 } }, grid: { color: gridC } }
+    }
+  }
+});
+</script>
+</body>
+</html>
